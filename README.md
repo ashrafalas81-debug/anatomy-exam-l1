@@ -1,34 +1,35 @@
-# امتحان المحاضرة الأولى — تأسيس التشريح والبيوميكانيك بالـ 3D
+# Lecture 01 Exam — Foundation of Anatomy & Biomechanics by 3D
 
-موقع امتحان للطلاب: صفحة دخول، امتحان 15 سؤال MCQ في 15 دقيقة، صفحة نتيجة، ولوحة أدمن بالنتائج.
+Student exam site: entry page, 15 MCQs in 15 minutes, result page with review, and an admin results page.
 
-## الصفحات
+## Pages
 
-| الملف | الوظيفة |
+| File | Purpose |
 |---|---|
-| `index.html` | صفحة الدخول (كود الدخول + الاسم + رقم الواتساب مع كود الدولة) |
-| `exam.html` | شاشة الامتحان (مؤقت 15 دقيقة، تنقّل بين الأسئلة، تسليم) |
-| `admin.html` | لوحة النتائج (دخول بالإيميل والباسورد) |
+| `index.html` | Entry page (access code + name + WhatsApp number with country code) |
+| `exam.html` | Exam screen (15-minute timer, question navigator, submit) |
+| `admin.html` | Results dashboard (email + password sign-in) |
 
-## الملفات
+## Files
 
-- `assets/config.js` — الإعدادات: رابط Supabase والمفتاح العام، كود الدخول، إيميل الأدمن، رقم الواتساب، مدة الامتحان، نسبة النجاح.
-- `assets/questions.js` — بنك الأسئلة (15 سؤال). كل سؤال: `stem`, `options`, `answer` (index), `why`, `topic`.
-- `assets/style.css` — التصميم كله.
-- `assets/landing.js`, `assets/exam.js`, `assets/admin.js` — منطق كل صفحة.
+- `assets/config.js` — Supabase URL and publishable key, access code, admin email, WhatsApp number, exam duration, pass mark.
+- `assets/questions.js` — the 15 questions. Each has `stem`, `options`, `answer` (index), `why`, `topic`.
+- `assets/style.css` — all styling.
+- `assets/landing.js`, `assets/exam.js`, `assets/admin.js` — page logic.
 
-## تغيير الأسئلة
+## Editing the questions
 
-عدّل `assets/questions.js` فقط. لازم يكون عدد الأسئلة 15 أو عدّل النصوص اللي فيها "١٥" في `index.html`.
-الدرجة والنسبة والمراجعة كلها بتتحسب من نفس الملف.
+Edit `assets/questions.js` only. Keep 15 questions, or update the "15" wording in `index.html`.
+Score, percentage and the review screen all read from the same file.
+The correct answer index is spread across the four positions (A:4, B:4, C:4, D:3) — keep it that way when you edit.
 
-## تغيير كود الدخول أو المدة
+## Changing the access code, duration or pass mark
 
-من `assets/config.js`: `EXAM_CODE`, `DURATION_MINUTES`, `PASS_PERCENT`, `WHATSAPP`.
+In `assets/config.js`: `EXAM_CODE`, `DURATION_MINUTES`, `PASS_PERCENT`, `WHATSAPP`.
 
-## قاعدة البيانات
+## Database
 
-Supabase (مشروع `anatomy-exam-l1`)، جدول `public.exam_attempts`:
+Supabase project `anatomy-exam-l1`, table `public.exam_attempts`:
 
 ```sql
 create table public.exam_attempts (
@@ -46,10 +47,10 @@ create table public.exam_attempts (
 );
 ```
 
-- RLS مفعّل: `anon` يقدر يعمل `insert` بس (الطالب يسلّم)، و`authenticated` بس اللي يقرأ.
-- الأدمن = مستخدم في Supabase Auth على إيميل د. أشرف.
+- RLS on: `anon` can only insert (a student submitting), only `authenticated` can read.
+- Admin = a Supabase Auth user on Dr. Ashraf's email.
 
-## ملاحظات
+## Notes
 
-- التصحيح بيحصل في المتصفح، والدرجة هي اللي بتتحفظ. المنع الكامل للغش أو التلاعب محتاج تصحيح على السيرفر (سكوب تاني).
-- المفتاح المستخدم هو `publishable` عام، آمن للعرض في المتصفح مع RLS.
+- Grading happens in the browser and the score is what gets saved. Fully tamper-proof grading needs server-side marking (separate scope).
+- The `publishable` key is public and safe in the browser with RLS enabled.

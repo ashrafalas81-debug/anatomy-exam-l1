@@ -1,10 +1,10 @@
-/* لوحة الأدمن */
+/* Admin results page */
 (function () {
   const CFG = window.EXAM_CONFIG;
   const KEY = "exam_admin_session";
   const $ = (id) => document.getElementById(id);
 
-  const arabicNum = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+  
 
   function getSession() {
     try {
@@ -26,7 +26,7 @@
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const msg = data.error_description || data.msg || data.message || "بيانات الدخول غلط";
+      const msg = data.error_description || data.msg || data.message || "Wrong email or password";
       throw new Error(msg);
     }
     return {
@@ -70,16 +70,16 @@
       headers: { apikey: CFG.SUPABASE_KEY, Authorization: `Bearer ${s.access_token}` }
     });
     if (res.status === 401) { setSession(null); throw new Error("session expired"); }
-    if (!res.ok) throw new Error(`فشل تحميل النتائج (${res.status})`);
+    if (!res.ok) throw new Error(`Could not load the results (${res.status})`);
     return res.json();
   }
 
-  // ---------- العرض ----------
+  // ---------- render ----------
   let allRows = [];
 
   function fmtDate(iso) {
     const d = new Date(iso);
-    return d.toLocaleString("ar-EG", {
+    return d.toLocaleString("en-GB", {
       day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"
     });
   }
@@ -95,10 +95,10 @@
     const names = new Set(rows.map((r) => (r.student_name || "").trim().toLowerCase()));
     const avg = total ? (rows.reduce((a, r) => a + r.score, 0) / total) : 0;
     const pass = total ? Math.round((rows.filter((r) => (r.score / r.total) * 100 >= CFG.PASS_PERCENT).length / total) * 100) : 0;
-    $("s-attempts").textContent = arabicNum(total);
-    $("s-students").textContent = arabicNum(names.size);
-    $("s-avg").textContent = total ? avg.toFixed(1).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]) : "—";
-    $("s-pass").textContent = total ? `${arabicNum(pass)}%` : "—";
+    $("s-attempts").textContent = total;
+    $("s-students").textContent = names.size;
+    $("s-avg").textContent = total ? avg.toFixed(1) : "—";
+    $("s-pass").textContent = total ? `${pass}%` : "—";
   }
 
   function renderTable(rows) {
@@ -110,8 +110,8 @@
     if (!rows.length) {
       $("empty").style.display = "block";
       $("empty").textContent = allRows.length
-        ? "مفيش نتائج مطابقة للبحث."
-        : "مفيش محاولات لسه. ابعت اللينك للطلاب وأول ما يسلّموا هتلاقيهم هنا.";
+        ? "No results match that search."
+        : "No attempts yet. Send the link to your students and their results will appear here.";
       return;
     }
     $("empty").style.display = "none";
@@ -156,7 +156,7 @@
   }
 
   function toCsv(rows) {
-    const head = ["الاسم", "كود الدولة", "الرقم", "الدرجة", "من", "النسبة", "الوقت (ث)", "التاريخ"];
+    const head = ["Name", "Country code", "Number", "Score", "Out of", "Percent", "Time (s)", "Date"];
     const lines = [head.join(",")];
     rows.forEach((r) => {
       const pct = Math.round((r.score / r.total) * 100);
@@ -166,7 +166,7 @@
     return "\uFEFF" + lines.join("\r\n");
   }
 
-  // ---------- التحميل ----------
+  // ---------- load ----------
   let currentSession = null;
 
   async function load() {
@@ -198,10 +198,10 @@
   function showDash(email) {
     $("login-view").style.display = "none";
     $("dash-view").style.display = "block";
-    $("admin-who").textContent = `داخل بصفة: ${email || ""}`;
+    $("admin-who").textContent = `Signed in as: ${email || ""}`;
   }
 
-  // ---------- الأحداث ----------
+  // ---------- events ----------
   $("login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const err = $("login-error");
@@ -210,18 +210,18 @@
     const pass = $("admin-pass").value;
     const btn = $("login-btn");
     btn.disabled = true;
-    btn.textContent = "بندخل…";
+    btn.textContent = "Signing in…";
     try {
       const s = await signIn(email, pass);
       setSession(s);
       $("admin-pass").value = "";
       await load();
     } catch (ex) {
-      err.textContent = "مش عارف أدخّلك: " + ex.message;
+      err.textContent = "Could not sign in: " + ex.message;
       err.classList.add("show");
     } finally {
       btn.disabled = false;
-      btn.textContent = "دخول";
+      btn.textContent = "Sign in";
     }
   });
 

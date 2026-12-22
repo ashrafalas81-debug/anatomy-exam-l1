@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>لوحة النتائج — امتحان المحاضرة الأولى</title>
+<title>Exam results — Lecture 01</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,61 +16,59 @@
     <div class="brand">
       <div class="brand-mark">3D</div>
       <div class="brand-txt">
-        <b>لوحة نتائج الامتحان</b>
-        <span>المحاضرة الأولى · تأسيس التشريح والبيوميكانيك</span>
+        <b>Exam results</b>
+        <span>Lecture 01 · Foundation of Anatomy &amp; Biomechanics</span>
       </div>
     </div>
-    <a class="pill" href="index.html">صفحة الامتحان</a>
+    <a class="pill" href="index.html">Exam page</a>
   </div>
 </header>
 
 <main class="wrap admin-shell">
 
-  <!-- تسجيل الدخول -->
   <section id="login-view" class="card card-pad login-card" style="display:none">
     <div class="card-head">
-      <h2>دخول الأدمن</h2>
-      <p>بالإيميل والباسورد بتاعك. الجلسة بتفضل محفوظة على الجهاز.</p>
+      <h2>Admin sign-in</h2>
+      <p>Your email and password. The session stays on this device.</p>
     </div>
     <form id="login-form" novalidate>
       <div class="error" id="login-error"></div>
       <div class="field">
-        <label for="admin-email">الإيميل</label>
-        <input class="input" id="admin-email" type="email" autocomplete="username" dir="ltr" style="text-align:left" required>
+        <label for="admin-email">Email</label>
+        <input class="input" id="admin-email" type="email" autocomplete="username" required>
       </div>
       <div class="field">
-        <label for="admin-pass">الباسورد</label>
-        <input class="input" id="admin-pass" type="password" autocomplete="current-password" dir="ltr" required>
+        <label for="admin-pass">Password</label>
+        <input class="input" id="admin-pass" type="password" autocomplete="current-password" required>
       </div>
-      <button class="btn btn-block" id="login-btn" type="submit">دخول</button>
-      <p class="note">لو الباسورد مش معاك، اطلبه من د. أشرف.</p>
+      <button class="btn btn-block" id="login-btn" type="submit">Sign in</button>
+      <p class="note">If you don't have the password, ask Dr. Ashraf.</p>
     </form>
   </section>
 
-  <!-- اللوحة -->
   <section id="dash-view" style="display:none">
     <div class="admin-head">
       <div>
-        <h1>نتائج الطلاب</h1>
+        <h1>Student results</h1>
         <p id="admin-who"></p>
       </div>
       <div style="display:flex;gap:8px">
-        <button class="btn btn-ghost btn-sm" id="refresh-btn" type="button">تحديث</button>
-        <button class="btn btn-ghost btn-sm" id="logout-btn" type="button">خروج</button>
+        <button class="btn btn-ghost btn-sm" id="refresh-btn" type="button">Refresh</button>
+        <button class="btn btn-ghost btn-sm" id="logout-btn" type="button">Sign out</button>
       </div>
     </div>
 
     <div class="stats" id="stats">
-      <div class="stat brand"><b id="s-attempts">—</b><span>محاولة</span></div>
-      <div class="stat"><b id="s-students">—</b><span>طالب</span></div>
-      <div class="stat"><b id="s-avg">—</b><span>متوسط الدرجة (من ١٥)</span></div>
-      <div class="stat"><b id="s-pass">—</b><span>نسبة النجاح</span></div>
+      <div class="stat brand"><b id="s-attempts">—</b><span>Attempts</span></div>
+      <div class="stat"><b id="s-students">—</b><span>Students</span></div>
+      <div class="stat"><b id="s-avg">—</b><span>Average score (out of 15)</span></div>
+      <div class="stat"><b id="s-pass">—</b><span>Pass rate</span></div>
     </div>
 
     <div class="toolbar">
-      <input class="input" id="search" type="search" placeholder="دوّر بالاسم أو الرقم…">
+      <input class="input" id="search" type="search" placeholder="Search by name or number…">
       <div class="spacer"></div>
-      <button class="btn btn-ghost btn-sm" id="csv-btn" type="button">تصدير CSV</button>
+      <button class="btn btn-ghost btn-sm" id="csv-btn" type="button">Export CSV</button>
     </div>
 
     <div class="table-wrap">
@@ -78,18 +76,18 @@
         <thead>
           <tr>
             <th style="width:46px">#</th>
-            <th>الاسم</th>
-            <th>الواتساب</th>
-            <th style="width:92px">الدرجة</th>
-            <th style="width:78px">النسبة</th>
-            <th style="width:88px">الوقت</th>
-            <th style="width:150px">التاريخ</th>
+            <th>Name</th>
+            <th>WhatsApp</th>
+            <th style="width:92px">Score</th>
+            <th style="width:82px">Percent</th>
+            <th style="width:80px">Time</th>
+            <th style="width:160px">Date</th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>
       </table>
-      <div class="loading" id="loading">بنجيب النتائج…</div>
-      <div class="empty" id="empty" style="display:none">مفيش محاولات لسه. ابعت اللينك للطلاب وأول ما يسلّموا هتلاقيهم هنا.</div>
+      <div class="loading" id="loading">Loading results…</div>
+      <div class="empty" id="empty" style="display:none">No attempts yet. Send the link to your students and their results will appear here.</div>
     </div>
 
     <div class="mobile-cards" id="cards"></div>

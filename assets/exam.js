@@ -1,4 +1,4 @@
-/* شاشة الامتحان */
+/* Exam screen */
 (function () {
   const CFG = window.EXAM_CONFIG;
   const QS = window.EXAM_QUESTIONS;
@@ -12,7 +12,6 @@
 
   document.getElementById("student-name-line").textContent = student.name;
 
-  // ---------- الحالة ----------
   let answers = (() => {
     try {
       const a = JSON.parse(sessionStorage.getItem("exam_answers") || "[]");
@@ -31,10 +30,8 @@
   let submitted = false;
 
   const $ = (id) => document.getElementById(id);
-  const arabicNum = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
   const LETTERS = ["A", "B", "C", "D", "E"];
 
-  // ---------- الرسم ----------
   function renderNavigator() {
     const nav = $("navigator");
     nav.innerHTML = "";
@@ -42,8 +39,8 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = "nav-dot" + (i === current ? " current" : answers[i] != null ? " done" : "");
-      b.textContent = arabicNum(i + 1);
-      b.setAttribute("aria-label", `سؤال ${i + 1}`);
+      b.textContent = i + 1;
+      b.setAttribute("aria-label", `Question ${i + 1}`);
       b.addEventListener("click", () => { current = i; render(); });
       nav.appendChild(b);
     }
@@ -51,7 +48,7 @@
 
   function renderQuestion() {
     const q = QS[current];
-    $("q-count").textContent = `سؤال ${arabicNum(current + 1)} من ${arabicNum(TOTAL)}`;
+    $("q-count").textContent = `Question ${current + 1} of ${TOTAL}`;
     $("q-topic").textContent = q.topic;
     $("q-stem").textContent = q.stem;
 
@@ -95,7 +92,6 @@
     render();
   }
 
-  // ---------- المؤقت ----------
   let timerId = null;
   function tick() {
     const left = deadline - Date.now();
@@ -115,7 +111,6 @@
   function startTimer() { tick(); timerId = setInterval(tick, 1000); }
   function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; }
 
-  // ---------- التسليم ----------
   async function saveAttempt(payload) {
     const res = await fetch(`${CFG.SUPABASE_URL}/rest/v1/exam_attempts`, {
       method: "POST",
@@ -127,10 +122,7 @@
       },
       body: JSON.stringify(payload)
     });
-    if (!res.ok) {
-      const txt = await res.text();
-      throw new Error(`${res.status} ${txt}`);
-    }
+    if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
   }
 
   async function submit(auto) {
@@ -138,8 +130,8 @@
     if (!auto) {
       const left = answers.filter((a) => a == null).length;
       const msg = left > 0
-        ? `لسه فيه ${left} سؤال من غير إجابة. تسلّم كده؟`
-        : "تأكد إنك راجعت كل الأسئلة. تسلّم الامتحان؟";
+        ? `You still have ${left} unanswered question${left > 1 ? "s" : ""}. Submit anyway?`
+        : "Have you reviewed every question? Submit the exam?";
       if (!confirm(msg)) return;
     }
     submitted = true;
@@ -176,7 +168,6 @@
     showResult(result);
   }
 
-  // ---------- شاشة النتيجة ----------
   function showResult(result) {
     $("exam-area").style.display = "none";
     $("exam-bar").style.display = "none";
@@ -201,38 +192,38 @@
           </svg>
           <div class="val">${result.score}<small>/${result.total}</small></div>
         </div>
-        <h2>${passed ? "تمام، عدّيت 👏" : "محتاج تراجع المحاضرة"}</h2>
+        <h2>${passed ? "Well done, you passed" : "Time to review the lecture"}</h2>
         <p>${passed
-          ? `جبت <span dir="ltr">${pct}%</span> — نتيجة كويسة. شوف تحت الأسئلة اللي غلطت فيها.`
-          : `جبت <span dir="ltr">${pct}%</span> — راجع الأسئلة اللي تحت، أغلبها من الـ Cases.`}</p>
+          ? `You scored ${pct}%. Look through the questions you missed below.`
+          : `You scored ${pct}%. Work through the questions below, most of them are cases.`}</p>
         <div class="result-stats">
-          <div class="rstat"><b>${pct}%</b><span>النسبة</span></div>
-          <div class="rstat"><b>${mm}:${String(ss).padStart(2, "0")}</b><span>الوقت المستغرق</span></div>
-          <div class="rstat"><b>${result.score}/${result.total}</b><span>الإجابات الصحيحة</span></div>
+          <div class="rstat"><b>${pct}%</b><span>Percentage</span></div>
+          <div class="rstat"><b>${mm}:${String(ss).padStart(2, "0")}</b><span>Time taken</span></div>
+          <div class="rstat"><b>${result.score}/${result.total}</b><span>Correct answers</span></div>
         </div>
         ${result.saved
-          ? `<p class="note">تم تسجيل نتيجتك باسم <b>${escapeHtml(student.name)}</b>.</p>`
-          : `<div class="error show" style="margin-top:18px;text-align:right">النتيجة مش متسجلة عند د. أشرف — النت مقطوع. صوّر الشاشة دي وابعتها له على واتساب.</div>
-             <button class="btn btn-block" id="retry-save" type="button" style="margin-top:10px">حاول تسجّل النتيجة تاني</button>`}
+          ? `<p class="note">Your result was saved as <b>${escapeHtml(student.name)}</b>.</p>`
+          : `<div class="error show" style="margin-top:18px;text-align:left">Your result was not saved — the connection dropped. Take a screenshot of this screen and send it to Dr. Ashraf on WhatsApp.</div>
+             <button class="btn btn-block" id="retry-save" type="button" style="margin-top:10px">Try saving again</button>`}
         <a class="btn btn-wa btn-block" style="margin-top:12px" target="_blank" rel="noopener"
-           href="https://wa.me/${CFG.WHATSAPP}?text=${encodeURIComponent(`مساء الخير دكتور أشرف، أنا ${student.name} خلصت امتحان المحاضرة الأولى وجبت ${result.score}/${result.total}`)}">
-          كلم د. أشرف على واتساب
+           href="https://wa.me/${CFG.WHATSAPP}?text=${encodeURIComponent(`Hello Dr. Ashraf, I am ${student.name}. I finished the Lecture 01 exam and scored ${result.score}/${result.total}.`)}">
+          Chat with Dr. Ashraf on WhatsApp
         </a>
       </div>
 
       <div class="review">
-        <h3>مراجعة الأسئلة</h3>
+        <h3>Review your answers</h3>
         ${QS.map((q, i) => {
           const mine = result.answers[i];
           const ok = mine === q.answer;
           return `<div class="rev-item ${ok ? "ok" : "bad"}">
             <div class="rev-head">
               <span class="rev-badge">${ok ? "✓" : "✕"}</span>
-              سؤال ${arabicNum(i + 1)} · ${escapeHtml(q.topic)}
+              Question ${i + 1} · ${escapeHtml(q.topic)}
             </div>
             <div class="rev-stem">${escapeHtml(q.stem)}</div>
-            ${ok ? "" : `<div class="rev-line">إجابتك: <b>${mine == null ? "مفيش إجابة" : escapeHtml(q.options[mine])}</b></div>`}
-            <div class="rev-line">الصح: <b>${escapeHtml(q.options[q.answer])}</b></div>
+            ${ok ? "" : `<div class="rev-line">Your answer: <b>${mine == null ? "not answered" : escapeHtml(q.options[mine])}</b></div>`}
+            <div class="rev-line">Correct answer: <b>${escapeHtml(q.options[q.answer])}</b></div>
             <div class="rev-why">${escapeHtml(q.why)}</div>
           </div>`;
         }).join("")}
@@ -245,14 +236,14 @@
         const pending = localStorage.getItem("exam_pending");
         if (!pending) return;
         retry.disabled = true;
-        retry.textContent = "بنسجّل…";
+        retry.textContent = "Saving…";
         try {
           await saveAttempt(JSON.parse(pending));
           localStorage.removeItem("exam_pending");
-          retry.outerHTML = `<p class="note">تم التسجيل ✓</p>`;
+          retry.outerHTML = `<p class="note">Saved ✓</p>`;
         } catch (e) {
           retry.disabled = false;
-          retry.textContent = "لسه مش راضي — جرب تاني";
+          retry.textContent = "Still not saving — try again";
         }
       });
     }
@@ -264,7 +255,6 @@
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
-  // ---------- الأحداث ----------
   $("prev-btn").addEventListener("click", () => { if (current > 0) { current--; render(); } });
   $("next-btn").addEventListener("click", () => { if (current < TOTAL - 1) { current++; render(); } });
   $("submit-btn").addEventListener("click", () => submit(false));
@@ -275,13 +265,12 @@
 
   document.addEventListener("keydown", (e) => {
     if (submitted) return;
-    if (e.key === "ArrowLeft" && current < TOTAL - 1) { current++; render(); }
-    if (e.key === "ArrowRight" && current > 0) { current--; render(); }
+    if (e.key === "ArrowRight" && current < TOTAL - 1) { current++; render(); }
+    if (e.key === "ArrowLeft" && current > 0) { current--; render(); }
     const n = ["1", "2", "3", "4"].indexOf(e.key);
     if (n >= 0) choose(n);
   });
 
-  // لو الطالب رجع للصفحة بعد ما سلّم
   const done = sessionStorage.getItem("exam_result");
   if (done) {
     try { showResult(JSON.parse(done)); return; } catch (e) {}

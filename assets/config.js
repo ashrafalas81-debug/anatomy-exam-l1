@@ -7,6 +7,10 @@ window.EXAM_CONFIG = {
   ADMIN_EMAIL: "ashrafalas81@gmail.com",
   WHATSAPP: "201141999069",
 
+  // Google Apps Script web app that emails each submission to Dr. Ashraf.
+  // Public endpoint; it only ever sends to the address inside the script.
+  NOTIFY_URL: "https://script.google.com/macros/s/AKfycbzv7MHwMrpO_S7gQQmN267YskzRKTZ4Qb5iBOYCzUEw76Xv80BQ8X0qAjnpB60KV3_Nmg/exec",
+
   DURATION_MINUTES: 15,
   PASS_PERCENT: 60,
 

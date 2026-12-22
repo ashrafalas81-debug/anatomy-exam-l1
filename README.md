@@ -54,3 +54,15 @@ create table public.exam_attempts (
 
 - Grading happens in the browser and the score is what gets saved. Fully tamper-proof grading needs server-side marking (separate scope).
 - The `publishable` key is public and safe in the browser with RLS enabled.
+
+## Submission email to Dr. Ashraf
+
+Every submission also emails Dr. Ashraf (name, WhatsApp, score, percentage, time taken, date).
+
+- The sender is a Google Apps Script web app owned by his Google account:
+  `assets/config.js` -> `NOTIFY_URL`.
+- It is fire-and-forget (`navigator.sendBeacon`, falling back to `fetch` with `mode: no-cors`),
+  so a failure there never blocks the student's submit. The Supabase row stays the source of truth.
+- The endpoint only sends to the address written inside the script; it cannot be used to mail anyone else.
+- To change the recipient or wording, edit the script in Google Apps Script and redeploy
+  (Deploy -> Manage deployments -> edit -> new version).

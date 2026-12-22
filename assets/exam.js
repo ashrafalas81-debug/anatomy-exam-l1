@@ -162,10 +162,39 @@
       try { localStorage.setItem("exam_pending", JSON.stringify(payload)); } catch (e) {}
     }
 
+    notifyDrAshraf({
+      name: student.name,
+      phone: `${student.country || "+20"} ${student.phone}`,
+      score,
+      total: TOTAL,
+      percent: Math.round((score / TOTAL) * 100),
+      time: `${Math.floor(duration / 60)}:${String(duration % 60).padStart(2, "0")}`,
+      date: new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })
+    });
+
     const result = { score, total: TOTAL, duration, saved, answers: answers.slice() };
     sessionStorage.setItem("exam_result", JSON.stringify(result));
     sessionStorage.removeItem("exam_deadline");
     showResult(result);
+  }
+
+  // Email the result to Dr. Ashraf. Fire-and-forget: it can never block the student.
+  function notifyDrAshraf(info) {
+    if (!CFG.NOTIFY_URL) return;
+    const body = JSON.stringify(info);
+    try {
+      const blob = new Blob([body], { type: "text/plain;charset=utf-8" });
+      if (navigator.sendBeacon && navigator.sendBeacon(CFG.NOTIFY_URL, blob)) return;
+    } catch (e) {}
+    try {
+      fetch(CFG.NOTIFY_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body,
+        keepalive: true
+      }).catch(() => {});
+    } catch (e) {}
   }
 
   function showResult(result) {

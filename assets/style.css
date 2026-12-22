@@ -449,7 +449,7 @@ tbody tr:hover { background: #FCFEFD; }
   .m-card-name { font-weight: 600; font-size: 16px; }
   .m-card-meta { font-size: 13px; color: var(--ink-mute); direction: ltr; text-align: left; }
   .wa-float span { display: none; }
-  .wa-float { padding: 14px; inset-inline-end: 16px; bottom: 16px; }
+  .wa-float { padding: 0; width: 46px; height: 46px; justify-content: center; inset-inline-start: 14px; inset-inline-end: auto; bottom: 14px; }
   .brand-txt span { display: none; }
   .brand-txt b { font-size: 14px; }
   .exam-actions { flex-wrap: wrap; }

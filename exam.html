@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الامتحان — المحاضرة الأولى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="exam-bar" id="exam-bar">
+  <div class="wrap exam-bar-in">
+    <div class="exam-title">
+      المحاضرة الأولى — طبيعة الألم والأنواع
+      <span id="student-name-line">—</span>
+    </div>
+    <div class="timer" id="timer">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span id="timer-text">15:00</span>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+</div>
+
+<main class="exam-main">
+  <div class="wrap-narrow" id="exam-area">
+    <div class="navigator" id="navigator"></div>
+
+    <div class="card q-card">
+      <div class="q-top">
+        <span class="q-count" id="q-count">سؤال ١ من ١٥</span>
+        <span class="q-topic" id="q-topic"></span>
+      </div>
+      <div class="q-stem" id="q-stem"></div>
+      <div class="options" id="options"></div>
+    </div>
+
+    <div class="exam-actions">
+      <button class="btn btn-ghost" id="prev-btn" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14m-7-7l7 7-7 7"/></svg>
+        السابق
+      </button>
+      <div class="spacer"></div>
+      <button class="btn" id="next-btn" type="button">
+        التالي
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5m7-7l-7 7 7 7"/></svg>
+      </button>
+      <button class="btn btn-wa" id="submit-btn" type="button" style="display:none">
+        سلّم الامتحان
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="wrap-narrow" id="result-area" style="display:none"></div>
+</main>
+
+<script src="assets/config.js"></script>
+<script src="assets/questions.js"></script>
+<script src="assets/exam.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة النتائج — امتحان المحاضرة الأولى</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <div class="brand-mark">3D</div>
+      <div class="brand-txt">
+        <b>لوحة نتائج الامتحان</b>
+        <span>المحاضرة الأولى · تأسيس التشريح والبيوميكانيك</span>
+      </div>
+    </div>
+    <a class="pill" href="index.html">صفحة الامتحان</a>
+  </div>
+</header>
+
+<main class="wrap admin-shell">
+
+  <!-- تسجيل الدخول -->
+  <section id="login-view" class="card card-pad login-card" style="display:none">
+    <div class="card-head">
+      <h2>دخول الأدمن</h2>
+      <p>بالإيميل والباسورد بتاعك. الجلسة بتفضل محفوظة على الجهاز.</p>
+    </div>
+    <form id="login-form" novalidate>
+      <div class="error" id="login-error"></div>
+      <div class="field">
+        <label for="admin-email">الإيميل</label>
+        <input class="input" id="admin-email" type="email" autocomplete="username" dir="ltr" style="text-align:left" required>
+      </div>
+      <div class="field">
+        <label for="admin-pass">الباسورد</label>
+        <input class="input" id="admin-pass" type="password" autocomplete="current-password" dir="ltr" required>
+      </div>
+      <button class="btn btn-block" id="login-btn" type="submit">دخول</button>
+      <p class="note">لو الباسورد مش معاك، اطلبه من د. أشرف.</p>
+    </form>
+  </section>
+
+  <!-- اللوحة -->
+  <section id="dash-view" style="display:none">
+    <div class="admin-head">
+      <div>
+        <h1>نتائج الطلاب</h1>
+        <p id="admin-who"></p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" id="refresh-btn" type="button">تحديث</button>
+        <button class="btn btn-ghost btn-sm" id="logout-btn" type="button">خروج</button>
+      </div>
+    </div>
+
+    <div class="stats" id="stats">
+      <div class="stat brand"><b id="s-attempts">—</b><span>محاولة</span></div>
+      <div class="stat"><b id="s-students">—</b><span>طالب</span></div>
+      <div class="stat"><b id="s-avg">—</b><span>متوسط الدرجة (من ١٥)</span></div>
+      <div class="stat"><b id="s-pass">—</b><span>نسبة النجاح</span></div>
+    </div>
+
+    <div class="toolbar">
+      <input class="input" id="search" type="search" placeholder="دوّر بالاسم أو الرقم…">
+      <div class="spacer"></div>
+      <button class="btn btn-ghost btn-sm" id="csv-btn" type="button">تصدير CSV</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:46px">#</th>
+            <th>الاسم</th>
+            <th>الواتساب</th>
+            <th style="width:92px">الدرجة</th>
+            <th style="width:78px">النسبة</th>
+            <th style="width:88px">الوقت</th>
+            <th style="width:150px">التاريخ</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="loading" id="loading">بنجيب النتائج…</div>
+      <div class="empty" id="empty" style="display:none">مفيش محاولات لسه. ابعت اللينك للطلاب وأول ما يسلّموا هتلاقيهم هنا.</div>
+    </div>
+
+    <div class="mobile-cards" id="cards"></div>
+  </section>
+
+</main>
+
+<script src="assets/config.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

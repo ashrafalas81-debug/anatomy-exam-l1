@@ -457,3 +457,82 @@ tbody tr:hover { background: #FCFEFD; }
   .navigator { gap: 6px; }
   .nav-dot { width: 31px; height: 31px; font-size: 12.5px; }
 }
+
+/* ---------- admin: quiz separation ---------- */
+.quiz-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.qo-card {
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.qo-card:hover { border-color: #CFD9D5; transform: translateY(-1px); }
+.qo-card.active { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.qo-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.qo-code { font-size: 12.5px; color: var(--ink-mute); direction: ltr; }
+.qo-title { font-size: 13.5px; color: var(--ink-soft); margin-bottom: 8px; line-height: 1.45; }
+.qo-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13.5px; color: var(--ink-soft); }
+.qo-stats b { color: var(--ink); font-weight: 700; direction: ltr; }
+
+.qbadge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .1px;
+  white-space: nowrap;
+  background: var(--line-soft);
+  color: var(--ink-soft);
+}
+.qbadge.q1 { background: var(--brand-soft); color: var(--brand-dark); }
+.qbadge.q2 { background: var(--gold-soft); color: #8A6415; }
+.qbadge.other { background: var(--danger-soft); color: var(--danger); }
+
+.quiz-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.quiz-tabs .tab {
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.quiz-tabs .tab:hover { border-color: #CFD9D5; }
+.quiz-tabs .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.quiz-tabs .tab-count {
+  font-size: 12.5px;
+  background: rgba(16, 33, 28, .08);
+  border-radius: 999px;
+  padding: 0 7px;
+  direction: ltr;
+}
+.quiz-tabs .tab.active .tab-count { background: rgba(255, 255, 255, .18); }
+
+.stats-scope {
+  font-size: 13.5px;
+  color: var(--ink-mute);
+  margin: 4px 0 12px;
+}

@@ -1,10 +1,22 @@
-/* Admin results page */
+/* Admin results page — all quizzes in one dashboard, each one separated. */
 (function () {
   const CFG = window.EXAM_CONFIG;
   const KEY = "exam_admin_session";
   const $ = (id) => document.getElementById(id);
 
-  
+  /* Quiz 1, Quiz 2, … in the order they are declared in config.js */
+  const QUIZZES = Object.keys(CFG.QUIZZES || {}).map((code) => CFG.QUIZZES[code]);
+  const quizOf = (code) => (CFG.QUIZZES || {})[code] || null;
+  const quizLabel = (code) => {
+    const q = quizOf(code);
+    return q ? q.label : code ? `Code ${code}` : "—";
+  };
+  const quizClass = (code) => {
+    const q = quizOf(code);
+    return q ? q.key : "other";
+  };
+
+  let activeQuiz = "all"; // "all" or an access code
 
   function getSession() {
     try {
@@ -65,7 +77,7 @@
   }
 
   async function fetchAttempts(s) {
-    const url = `${CFG.SUPABASE_URL}/rest/v1/exam_attempts?select=id,student_name,phone_country,phone_number,score,total,duration_seconds,created_at&order=created_at.desc&limit=2000`;
+    const url = `${CFG.SUPABASE_URL}/rest/v1/exam_attempts?select=id,student_name,phone_country,phone_number,score,total,duration_seconds,exam_code,created_at&order=created_at.desc&limit=2000`;
     const res = await fetch(url, {
       headers: { apikey: CFG.SUPABASE_KEY, Authorization: `Bearer ${s.access_token}` }
     });
@@ -90,15 +102,94 @@
   }
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  function rowsFor(code) {
+    if (code === "all") return allRows;
+    if (code === "other") return allRows.filter((r) => !quizOf(r.exam_code || ""));
+    return allRows.filter((r) => (r.exam_code || "") === code);
+  }
+  function avgOf(rows) {
+    return rows.length ? rows.reduce((a, r) => a + r.score, 0) / rows.length : 0;
+  }
+  function passRateOf(rows) {
+    return rows.length
+      ? Math.round((rows.filter((r) => (r.score / r.total) * 100 >= CFG.PASS_PERCENT).length / rows.length) * 100)
+      : 0;
+  }
+  function studentCount(rows) {
+    return new Set(rows.map((r) => (r.student_name || "").trim().toLowerCase())).size;
+  }
+
+  /* One card per quiz, always visible, so both quizzes read separately at a glance. */
+  function renderOverview() {
+    const box = $("quiz-overview");
+    if (!box) return;
+    const unknown = allRows.filter((r) => !quizOf(r.exam_code || ""));
+    const cards = QUIZZES.map((q) => {
+      const rows = rowsFor(q.code);
+      return `<button type="button" class="qo-card ${activeQuiz === q.code ? "active" : ""}" data-quiz="${esc(q.code)}">
+        <div class="qo-top">
+          <span class="qbadge ${esc(q.key)}">${esc(q.label)}</span>
+          <span class="qo-code">code ${esc(q.code)}</span>
+        </div>
+        <div class="qo-title">${esc(q.short)} · ${esc(q.title)}</div>
+        <div class="qo-stats">
+          <span><b>${rows.length}</b> attempts</span>
+          <span><b>${studentCount(rows)}</b> students</span>
+          <span>avg <b>${rows.length ? avgOf(rows).toFixed(1) : "—"}</b>/${rows.length ? rows[0].total : 15}</span>
+          <span>pass <b>${rows.length ? passRateOf(rows) + "%" : "—"}</b></span>
+        </div>
+      </button>`;
+    });
+    if (unknown.length) {
+      cards.push(`<button type="button" class="qo-card ${activeQuiz === "other" ? "active" : ""}" data-quiz="other">
+        <div class="qo-top"><span class="qbadge other">Other</span></div>
+        <div class="qo-title">Submissions under an older or unknown code</div>
+        <div class="qo-stats"><span><b>${unknown.length}</b> attempts</span></div>
+      </button>`);
+    }
+    box.innerHTML = cards.join("");
+    box.querySelectorAll(".qo-card").forEach((el) => {
+      el.addEventListener("click", () => {
+        activeQuiz = el.getAttribute("data-quiz");
+        renderAll();
+      });
+    });
+  }
+
+  function renderTabs() {
+    const box = $("quiz-tabs");
+    if (!box) return;
+    const items = [{ code: "all", label: "All results" }].concat(
+      QUIZZES.map((q) => ({ code: q.code, label: q.label }))
+    );
+    box.innerHTML = items.map((it) =>
+      `<button type="button" class="tab ${activeQuiz === it.code ? "active" : ""}" data-quiz="${esc(it.code)}">${esc(it.label)}
+        <span class="tab-count">${rowsFor(it.code).length}</span>
+      </button>`
+    ).join("");
+    box.querySelectorAll(".tab").forEach((el) => {
+      el.addEventListener("click", () => {
+        activeQuiz = el.getAttribute("data-quiz");
+        renderAll();
+      });
+    });
+  }
+
   function renderStats(rows) {
     const total = rows.length;
-    const names = new Set(rows.map((r) => (r.student_name || "").trim().toLowerCase()));
-    const avg = total ? (rows.reduce((a, r) => a + r.score, 0) / total) : 0;
-    const pass = total ? Math.round((rows.filter((r) => (r.score / r.total) * 100 >= CFG.PASS_PERCENT).length / total) * 100) : 0;
     $("s-attempts").textContent = total;
-    $("s-students").textContent = names.size;
-    $("s-avg").textContent = total ? avg.toFixed(1) : "—";
-    $("s-pass").textContent = total ? `${pass}%` : "—";
+    $("s-students").textContent = studentCount(rows);
+    $("s-avg").textContent = total ? avgOf(rows).toFixed(1) : "—";
+    $("s-pass").textContent = total ? `${passRateOf(rows)}%` : "—";
+    const scope = $("stats-scope");
+    if (scope) {
+      const q = quizOf(activeQuiz);
+      scope.textContent = q
+        ? `${q.label} · ${q.short} · code ${q.code}`
+        : activeQuiz === "other"
+          ? "Submissions under an older or unknown code"
+          : "All quizzes together";
+    }
   }
 
   function renderTable(rows) {
@@ -120,10 +211,13 @@
       const pct = Math.round((r.score / r.total) * 100);
       const pass = pct >= CFG.PASS_PERCENT;
       const phone = `${r.phone_country || ""} ${r.phone_number || ""}`.trim();
+      const qLabel = quizLabel(r.exam_code || "");
+      const qCls = quizClass(r.exam_code || "");
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td class="td-num">${i + 1}</td>
+        <td><span class="qbadge ${esc(qCls)}">${esc(qLabel)}</span></td>
         <td>${esc(r.student_name)}</td>
         <td class="td-phone">${esc(phone)}</td>
         <td class="td-score ${pass ? "pass" : "fail"}">${r.score}/${r.total}</td>
@@ -139,28 +233,39 @@
           <span class="m-card-name">${esc(r.student_name)}</span>
           <span class="badge ${pass ? "pass" : "fail"}">${r.score}/${r.total} · ${pct}%</span>
         </div>
+        <div class="m-card-meta"><span class="qbadge ${esc(qCls)}">${esc(qLabel)}</span></div>
         <div class="m-card-meta">${esc(phone)}</div>
         <div class="m-card-meta">${fmtDate(r.created_at)} · ${fmtDur(r.duration_seconds)}</div>`;
       cards.appendChild(card);
     });
   }
 
-  function applyFilter() {
+  function visibleRows() {
     const q = $("search").value.trim().toLowerCase();
-    const rows = !q ? allRows : allRows.filter((r) =>
-      (r.student_name || "").toLowerCase().includes(q) ||
-      (r.phone_number || "").includes(q) ||
-      `${r.phone_country || ""}${r.phone_number || ""}`.includes(q)
-    );
-    renderTable(rows);
+    let rows = rowsFor(activeQuiz);
+    if (q) {
+      rows = rows.filter((r) =>
+        (r.student_name || "").toLowerCase().includes(q) ||
+        (r.phone_number || "").includes(q) ||
+        `${r.phone_country || ""}${r.phone_number || ""}`.includes(q)
+      );
+    }
+    return rows;
+  }
+
+  function renderAll() {
+    renderOverview();
+    renderTabs();
+    renderStats(rowsFor(activeQuiz));
+    renderTable(visibleRows());
   }
 
   function toCsv(rows) {
-    const head = ["Name", "Country code", "Number", "Score", "Out of", "Percent", "Time (s)", "Date"];
+    const head = ["Quiz", "Code", "Name", "Country code", "Number", "Score", "Out of", "Percent", "Time (s)", "Date"];
     const lines = [head.join(",")];
     rows.forEach((r) => {
       const pct = Math.round((r.score / r.total) * 100);
-      const vals = [r.student_name, r.phone_country, r.phone_number, r.score, r.total, pct, r.duration_seconds, new Date(r.created_at).toISOString()];
+      const vals = [quizLabel(r.exam_code || ""), r.exam_code || "", r.student_name, r.phone_country, r.phone_number, r.score, r.total, pct, r.duration_seconds, new Date(r.created_at).toISOString()];
       lines.push(vals.map((v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`).join(","));
     });
     return "\uFEFF" + lines.join("\r\n");
@@ -179,8 +284,7 @@
       const rows = await fetchAttempts(s);
       allRows = rows;
       $("loading").style.display = "none";
-      renderStats(rows);
-      applyFilter();
+      renderAll();
       showDash(s.email);
     } catch (e) {
       $("loading").style.display = "none";
@@ -231,14 +335,14 @@
     showLogin();
   });
   $("refresh-btn").addEventListener("click", () => load());
-  $("search").addEventListener("input", applyFilter);
+  $("search").addEventListener("input", () => renderTable(visibleRows()));
   $("csv-btn").addEventListener("click", () => {
-    const q = $("search").value.trim().toLowerCase();
-    const rows = !q ? allRows : allRows.filter((r) => (r.student_name || "").toLowerCase().includes(q));
+    const rows = visibleRows();
     const blob = new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
+    const scope = activeQuiz === "all" ? "all" : activeQuiz === "other" ? "other" : activeQuiz;
     a.href = URL.createObjectURL(blob);
-    a.download = `anatomy-exam-l1-results-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `anatomy-quiz-results-${scope}-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   });

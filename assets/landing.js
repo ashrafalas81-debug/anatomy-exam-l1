@@ -1,6 +1,7 @@
-/* Landing page */
+/* Landing page — shared by every quiz. The page sets window.PAGE_QUIZ_CODE. */
 (function () {
   const CFG = window.EXAM_CONFIG;
+  const pageQuiz = window.examQuizByCode(window.PAGE_QUIZ_CODE) || window.examQuizByCode(CFG.EXAM_CODE);
 
   const COUNTRIES = [
     { code: "+20",  iso: "EG", name: "Egypt" },
@@ -37,7 +38,7 @@
   });
 
   const wa = document.getElementById("wa-link");
-  wa.href = `https://wa.me/${CFG.WHATSAPP}?text=${encodeURIComponent("Hello Dr. Ashraf, I have a question about the Lecture 01 exam")}`;
+  wa.href = `https://wa.me/${CFG.WHATSAPP}?text=${encodeURIComponent(`Hello Dr. Ashraf, I have a question about the ${pageQuiz.label} (${pageQuiz.short})`)}`;
 
   const form = document.getElementById("entry-form");
   const errBox = document.getElementById("form-error");
@@ -70,7 +71,8 @@
     const phone = document.getElementById("phone").value.replace(/[^\d]/g, "");
     const country = sel.value;
 
-    if (code !== CFG.EXAM_CODE) {
+    const quiz = window.examQuizByCode(code);
+    if (!quiz) {
       return showError("That access code is not right. Check the code you were given.");
     }
     if (name.length < 3) {
@@ -80,8 +82,9 @@
       return showError("That number does not look right. Type it without the country code.");
     }
 
-    const student = { name, phone, country, startedAt: Date.now() };
+    const student = { name, phone, country, quiz: quiz.key, code: quiz.code, startedAt: Date.now() };
     sessionStorage.setItem("exam_student", JSON.stringify(student));
+    sessionStorage.setItem("exam_quiz_code", quiz.code);
     sessionStorage.removeItem("exam_answers");
     sessionStorage.removeItem("exam_deadline");
     sessionStorage.removeItem("exam_result");

@@ -1,15 +1,19 @@
-/* Exam screen */
+/* Exam screen — one screen for every quiz; the quiz comes from the access code. */
 (function () {
   const CFG = window.EXAM_CONFIG;
-  const QS = window.EXAM_QUESTIONS;
+  const QUIZ = window.examQuizCurrent();
+  const QS = window[QUIZ.questions] || [];
   const TOTAL = QS.length;
   const DURATION_MS = CFG.DURATION_MINUTES * 60 * 1000;
 
   const student = (() => {
     try { return JSON.parse(sessionStorage.getItem("exam_student") || "null"); } catch (e) { return null; }
   })();
-  if (!student || !student.name) { window.location.replace("index.html"); return; }
+  if (!student || !student.name || !TOTAL) { window.location.replace("index.html"); return; }
 
+  document.title = `${QUIZ.label} — ${QUIZ.short}`;
+  const titleEl = document.getElementById("quiz-title");
+  if (titleEl) titleEl.textContent = `${QUIZ.label} — ${QUIZ.short}`;
   document.getElementById("student-name-line").textContent = student.name;
 
   let answers = (() => {
@@ -149,7 +153,7 @@
       total: TOTAL,
       duration_seconds: duration,
       answers,
-      exam_code: CFG.EXAM_CODE,
+      exam_code: QUIZ.code,
       user_agent: navigator.userAgent.slice(0, 300)
     };
 
@@ -163,6 +167,7 @@
     }
 
     notifyDrAshraf({
+      quiz: `${QUIZ.label} · ${QUIZ.short}`,
       name: student.name,
       phone: `${student.country || "+20"} ${student.phone}`,
       score,
@@ -235,7 +240,7 @@
           : `<div class="error show" style="margin-top:18px;text-align:left">Your result was not saved — the connection dropped. Take a screenshot of this screen and send it to Dr. Ashraf on WhatsApp.</div>
              <button class="btn btn-block" id="retry-save" type="button" style="margin-top:10px">Try saving again</button>`}
         <a class="btn btn-wa btn-block" style="margin-top:12px" target="_blank" rel="noopener"
-           href="https://wa.me/${CFG.WHATSAPP}?text=${encodeURIComponent(`Hello Dr. Ashraf, I am ${student.name}. I finished the Lecture 01 exam and scored ${result.score}/${result.total}.`)}">
+           href="https://wa.me/${CFG.WHATSAPP}?text=${encodeURIComponent(`Hello Dr. Ashraf, I am ${student.name}. I finished the ${QUIZ.label} (${QUIZ.short}) and scored ${result.score}/${result.total}.`)}">
           Chat with Dr. Ashraf on WhatsApp
         </a>
       </div>

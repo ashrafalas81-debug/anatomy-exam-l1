@@ -133,8 +133,8 @@
         </div>
         <div class="qo-title">${esc(q.short)} · ${esc(q.title)}</div>
         <div class="qo-stats">
-          <span><b>${rows.length}</b> attempts</span>
-          <span><b>${studentCount(rows)}</b> students</span>
+          <span><b>${rows.length}</b> ${rows.length === 1 ? "attempt" : "attempts"}</span>
+          <span><b>${studentCount(rows)}</b> ${studentCount(rows) === 1 ? "student" : "students"}</span>
           <span>avg <b>${rows.length ? avgOf(rows).toFixed(1) : "—"}</b>/${rows.length ? rows[0].total : 15}</span>
           <span>pass <b>${rows.length ? passRateOf(rows) + "%" : "—"}</b></span>
         </div>
@@ -144,7 +144,7 @@
       cards.push(`<button type="button" class="qo-card ${activeQuiz === "other" ? "active" : ""}" data-quiz="other">
         <div class="qo-top"><span class="qbadge other">Other</span></div>
         <div class="qo-title">Submissions under an older or unknown code</div>
-        <div class="qo-stats"><span><b>${unknown.length}</b> attempts</span></div>
+        <div class="qo-stats"><span><b>${unknown.length}</b> ${unknown.length === 1 ? "attempt" : "attempts"}</span></div>
       </button>`);
     }
     box.innerHTML = cards.join("");
